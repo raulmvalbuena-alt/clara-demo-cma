@@ -3,88 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b5f6b">
+<meta name="theme-color" content="#F5F8F7">
 <title>Clara · Enfermera virtual del bloque quirúrgico (prototipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#123238;--muted:#5b7479;--brand:#0b5f6b;--brand2:#13a3a0;--bg:#f3f7f7;--card:#fff;--line:#dbe7e8;--warn:#b3261e;--warnbg:#fdecea;--ok:#1d7a4f;--fs:16px}
+:root{--ink:#0F2E2A;--muted:#557370;--brand:#1E5F57;--brand-d:#143F3A;--mint:#9ADBCB;--mist:#E3EDEB;--bg:#F5F8F7;--card:#fff;--line:#D7E3E1;--warn:#B42318;--warnbg:#FEF1EF;--fs:17px;--r:18px}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body.hc{--ink:#000;--muted:#222;--brand:#003c44;--bg:#fff;--line:#000}
-.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
-header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:14px 16px 18px;position:sticky;top:0;z-index:5}
-.top{display:flex;align-items:center;gap:8px}
-.top b{font-size:15px;letter-spacing:.3px;flex:1}
-.tool{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;padding:6px 9px;font:600 13px/1 inherit;cursor:pointer}
-.tool[aria-pressed=true]{background:#fff;color:var(--brand)}
-.hero{display:flex;gap:12px;align-items:center;margin-top:12px}
-.avatar{width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
-.hero h1{font-size:19px;margin:0;line-height:1.2}
-.hero p{margin:2px 0 0;font-size:13px;opacity:.9}
-main{flex:1;padding:14px 14px 90px}
-.crumb{font-size:13px;color:var(--muted);margin:0 0 8px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body.hc{--ink:#000;--muted:#1f1f1f;--brand:#00332E;--bg:#fff;--line:#000;--mist:#fff}
+:focus-visible{outline:3px solid #1E5F57;outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.demo{background:var(--mist);color:var(--muted);font-size:12.5px;text-align:center;padding:6px 12px}
+header{display:flex;align-items:center;gap:8px;padding:12px 18px;background:rgba(245,248,247,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);position:sticky;top:0;z-index:5}
+.brandmark{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.mark{flex:none;width:36px;height:36px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.brandmark b{display:block;font-size:16px;line-height:1.15}
+.brandmark small{display:block;font-size:12.5px;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool{min-width:38px;height:38px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;font:700 13px/1 Figtree,system-ui,sans-serif;cursor:pointer}
+.tool[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{flex:1;padding:4px 18px 130px}
+.crumb{font-size:14px;color:var(--muted);margin:12px 0 4px}
 .crumb a{color:var(--brand);text-decoration:none;font-weight:600}
-h2{font-size:20px;margin:4px 0 10px}
-h3{font-size:16px;margin:16px 0 6px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
-.tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:8px 0;cursor:pointer;color:inherit;font:inherit}
-.tile:active{transform:scale(.99)}
-.ico{width:42px;height:42px;border-radius:12px;background:#e3f3f2;display:grid;place-items:center;font-size:21px;flex:none}
-.tile b{display:block}
-.tile small{color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.grid .tile{flex-direction:column;align-items:flex-start;margin:0}
-ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
-.alarm{background:var(--warnbg);border:1px solid #f3b8b3;color:#5f1410}
-.alarm h3{color:var(--warn);margin-top:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 14px;font:600 15px/1 inherit;cursor:pointer;background:var(--brand);color:#fff;text-decoration:none}
-.btn.sec{background:#e3f3f2;color:var(--brand)}
-.btn.full{width:100%}
-.listen{float:right;margin:-2px 0 6px 8px;padding:8px 11px;font-size:13px}
-label.chk{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-label.chk input{width:20px;height:20px;accent-color:var(--brand)}
-input[type=datetime-local],input[type=text]{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
-.res{margin-top:10px;font-weight:600}
-.pill{display:inline-block;font-size:12px;background:#fff4d6;color:#7a5600;border-radius:99px;padding:2px 9px;margin-bottom:6px}
-.chat{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;padding:4px 0}
-.msg{max-width:85%;padding:10px 12px;border-radius:14px;font-size:15px}
-.msg.bot{background:var(--card);border:1px solid var(--line);align-self:flex-start}
-.msg.me{background:var(--brand);color:#fff;align-self:flex-end}
-.msg.bot.warn{background:var(--warnbg);border-color:#f3b8b3}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font:500 13px/1.2 inherit;cursor:pointer;color:var(--ink)}
-.composer{display:flex;gap:6px;margin-top:8px}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;background:none;border:0;font:600 11px/1.2 inherit;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px}
-nav button span{font-size:20px}
+h2{font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-.5px;margin:6px 0 14px}
+h3{font-size:17px;font-weight:700;margin:18px 0 6px}
+.sec-t{font-size:20px;font-weight:800;margin:30px 0 2px;letter-spacing:-.3px}
+.sec-s{color:var(--muted);font-size:15.5px;margin:0 0 10px}
+/* Clara: portada */
+.hero{position:relative;margin:8px 0 4px;border-radius:28px;overflow:hidden;background:var(--brand-d);color:#fff;min-height:460px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 18%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,63,58,0) 28%,rgba(20,63,58,.72) 58%,#143F3A 88%)}
+.hero.noimg{min-height:0}.hero.noimg:after{display:none}
+.hero .in{position:relative;z-index:1;padding:22px}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;background:rgba(255,255,255,.16);border-radius:99px;padding:5px 12px 5px 10px;margin-bottom:12px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(154,219,203,.75)}70%{box-shadow:0 0 0 9px rgba(154,219,203,0)}100%{box-shadow:0 0 0 0 rgba(154,219,203,0)}}
+.hero h1{font-size:40px;line-height:1;font-weight:800;letter-spacing:-1.2px;margin:0 0 10px}
+.hero p{margin:0 0 18px;font-size:17px;opacity:.93;max-width:32ch}
+.talk{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:0;border-radius:99px;padding:10px 20px 10px 10px;background:#fff;color:var(--brand-d);font:800 19px/1 Figtree,system-ui,sans-serif;cursor:pointer;min-height:60px}
+.talk .dot{width:40px;height:40px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center}
+.talk .dot svg{width:20px;height:20px}
+.hero .note{font-size:13.5px;opacity:.78;margin:12px 0 0;text-align:center;max-width:none}
+/* guía: listas */
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:8px 0}
+.tile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:0;border-bottom:1px solid var(--line);padding:15px 16px;cursor:pointer;color:inherit;font:inherit}
+.list .tile:last-child{border-bottom:0}
+.tile:hover{background:#FAFCFB}
+.tile:after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 0 auto;flex:none;opacity:.55}
+.ico{width:44px;height:44px;border-radius:14px;background:var(--mist);color:var(--brand);display:grid;place-items:center;flex:none;font-weight:800;font-size:17px}
+.tile b{display:block;font-weight:700}
+.tile small{display:block;color:var(--muted);font-size:14.5px;line-height:1.35}
+.tile.alarm{background:var(--warnbg)}.tile.alarm .ico{background:#fff;color:var(--warn)}.tile.alarm b{color:var(--warn)}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 12px}
+.tools button{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;font:600 13.5px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.tools button svg{color:var(--brand)}
+/* contenido */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:4px 18px 14px;margin:10px 0}
+.card h3:first-child{margin-top:14px}
+ul{padding-left:20px;margin:6px 0}li{margin:7px 0}li::marker{color:var(--brand)}
+.card.alarm{background:var(--warnbg);border-color:#F4C7C1;color:#5A1610}
+.card.alarm h3{color:var(--warn)}.card.alarm li::marker{color:var(--warn)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:14px 18px;font:700 16px/1 Figtree,system-ui,sans-serif;cursor:pointer;background:var(--brand);color:#fff;text-decoration:none}
+.btn svg{width:19px;height:19px}
+.btn.sec{background:var(--mist);color:var(--brand)}
+.btn.warn{background:var(--warn)}
+.btn.full{width:100%;margin:6px 0}
+.listen{float:right;margin:4px 0 8px 10px;padding:9px 13px;font-size:14px}
+.askclara{display:flex;align-items:center;gap:14px;background:var(--brand-d);color:#fff;border-radius:var(--r);padding:12px 16px 12px 12px;margin:18px 0 8px;cursor:pointer;border:0;width:100%;text-align:left;font:inherit}
+.askclara .ph{position:relative;color:#fff;width:50px;height:50px;border-radius:50%;overflow:hidden;flex:none;background:var(--brand);box-shadow:0 0 0 3px rgba(154,219,203,.5)}
+.askclara .ph svg{position:absolute;inset:0;margin:auto}
+.askclara .ph img{position:relative;width:100%;height:100%;object-fit:cover;object-position:55% 18%;transform:scale(1.6)}
+.askclara b{display:block}.askclara small{display:block;opacity:.85;font-size:14.5px;line-height:1.3}
+label.chk{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+label.chk:last-child{border-bottom:0}
+label.chk input{width:22px;height:22px;accent-color:var(--brand)}
+input[type=datetime-local],input[type=text]{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;font:inherit;background:#fff;color:var(--ink)}
+.res{margin-top:12px;font-weight:600;line-height:1.7}
+.pill{display:inline-block;font-size:13px;background:var(--mist);color:var(--muted);border-radius:99px;padding:3px 11px;margin-bottom:8px}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow:auto;padding:4px 0}
+.msg{max-width:86%;padding:11px 14px;border-radius:18px;font-size:16px}
+.msg.bot{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.me{background:var(--brand);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.msg.bot.warn{background:var(--warnbg);border-color:#F4C7C1}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 13px;font:500 14px/1.2 Figtree,system-ui,sans-serif;cursor:pointer;color:var(--ink)}
+.composer{display:flex;gap:8px;margin-top:8px}
+.composer .btn{padding:0 18px}
+.claraStage{width:100%;aspect-ratio:3/4;max-height:66vh;border-radius:24px;overflow:hidden;background:var(--brand-d);margin:8px 0 12px}
+.hint{display:flex;gap:12px;align-items:flex-start;background:var(--mist);border-radius:var(--r);padding:14px 16px;margin:12px 0;font-size:15.5px}
+.hint svg{color:var(--brand);margin-top:2px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;align-items:flex-end;padding:6px 6px calc(8px + env(safe-area-inset-bottom));z-index:6}
+nav button,nav a{flex:1;background:none;border:0;font:600 12px/1.2 Figtree,system-ui,sans-serif;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 2px;text-decoration:none}
 nav button.on{color:var(--brand)}
-.call{color:var(--warn)!important}
-.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:18px}
-.demo{background:#fff4d6;color:#6b4c00;font-size:12px;text-align:center;padding:6px 10px}
+nav .navclara span{position:relative;color:#fff;width:58px;height:58px;margin-top:-28px;border-radius:50%;background:var(--brand);display:block;border:4px solid #fff;box-shadow:0 0 0 2px var(--brand);overflow:hidden}
+nav .navclara span svg{position:absolute;inset:0;margin:auto}
+nav .navclara img{position:relative;width:100%;height:100%;object-fit:cover;object-position:55% 18%;transform:scale(1.6)}
+nav a.call{color:var(--warn)}
+.foot{font-size:13px;color:var(--muted);text-align:center;margin-top:26px}
+.foot a{color:var(--brand);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
-<div class="demo">Prototipo de demostración · contenido de ejemplo pendiente de validar por Enfermería</div>
+<div class="demo">Prototipo de demostración. Contenido de ejemplo pendiente de validar por Enfermería.</div>
 <header>
-  <div class="top">
-    <b>Bloque Quirúrgico · Hospital</b>
-    <button class="tool" id="lang" aria-pressed="false" title="Idioma">ES</button>
-    <button class="tool" id="fs" title="Tamaño de letra">Aa</button>
-    <button class="tool" id="hc" aria-pressed="false" title="Alto contraste">◐</button>
-  </div>
-  <div class="hero">
-    <div class="avatar" aria-hidden="true">
-      <svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="15" r="8" fill="#13a3a0"/><path d="M6 37c1-9 7-13 14-13s13 4 14 13" fill="#0b5f6b"/><rect x="17" y="27" width="6" height="2" rx="1" fill="#fff"/><rect x="19" y="25" width="2" height="6" rx="1" fill="#fff"/></svg>
-    </div>
-    <div><h1 data-i="hi">Hola, soy Clara</h1><p data-i="sub">Tu enfermera virtual antes y después de tu cirugía</p></div>
-  </div>
+  <div class="brandmark"><div class="mark" aria-hidden="true">C</div><div><b>Clara</b><small data-i="sub">Enfermera virtual</small></div></div>
+  <button class="tool" id="lang" aria-pressed="false" title="Idioma">ES</button>
+  <button class="tool" id="fs" title="Tamaño de letra">Aa</button>
+  <button class="tool" id="hc" aria-pressed="false" title="Alto contraste" aria-label="Alto contraste"><svg viewBox="0 0 24 24" width="18" height="18" style="pointer-events:none"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg></button>
 </header>
 <main id="view"></main>
-<nav>
-  <button data-go="home" class="on"><span>⌂</span>Inicio</button>
-  <button data-go="dudas"><span>💬</span>Dudas</button>
-  <button data-go="alarma"><span>⚠</span>Alarma</button>
-  <a class="call" href="tel:+34901902903" style="flex:1;text-decoration:none"><button class="call" style="width:100%"><span>☎</span>Llamar</button></a>
+<nav aria-label="Navegación principal">
+  <button data-go="home" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Inicio</button>
+  <button data-go="cma"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6Z"/></svg>Mi guía</button>
+  <button data-go="clara" class="navclara"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg><img src="https://lab.anam.ai/api/avatars/30fa96d0-26c4-4e55-94a0-517025942e18/image/landscape?v=f3db4d5a78417406" alt="" onerror="this.remove()"></span>Clara</button>
+  <button data-go="alarma"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>Alarma</button>
+  <a class="call" href="tel:+34901902903"><svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>Llamar</a>
 </nav>
 </div>
 
@@ -105,42 +141,78 @@ function speak(text){
     speechSynthesis.speak(u);
   }catch(e){alert('La lectura en voz alta no está disponible en este navegador.')}
 }
-function listenBtn(id){return `<button class="btn sec listen" onclick="speak(document.getElementById('${id}').innerText)">🔊 Escuchar</button>`}
+const CLARA_IMG='https://lab.anam.ai/api/avatars/30fa96d0-26c4-4e55-94a0-517025942e18/image/landscape?v=f3db4d5a78417406';
+const ICONS={
+ house:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
+ bed:'<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
+ timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M10 2h4"/>',
+ bag:'<path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+ users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/>',
+ wind:'<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h6"/>',
+ pulse:'<path d="M22 12h-4l-3 8L9 4l-3 8H2"/>',
+ knee:'<path d="M9 2v8l3 3v9"/><circle cx="12" cy="12" r="2.5"/><path d="M15 2v7"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+ alert:'<path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v5"/><path d="M12 18h.01"/>',
+ phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/>',
+ chat:'<path d="M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-6.5A8 8 0 1 1 21 12Z"/>',
+ book:'<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6Z"/>',
+ speaker:'<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
+ mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/>'
+};
+const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const askClara=t=>`<button class="askclara" onclick="go('clara')"><span class="ph">${I('mic')}<img src="${CLARA_IMG}" alt="" onerror="this.remove()"></span><span><b>¿Te ha surgido alguna duda?</b><small>${t||'Pregúntale a Clara en voz alta. Te contesta al momento.'}</small></span></button>`;
+function listenBtn(id){return `<button class="btn sec listen" onclick="speak(document.getElementById('${id}').innerText)">${I('speaker')} Escuchar</button>`}
 
 /* ================== CONTENIDO (ejemplo: CMA · hernia inguinal) ================== */
 const P={
 home:()=>`
-  <button class="tile" onclick="go('clara')" style="background:linear-gradient(135deg,#e3f3f2,#fff);border-color:var(--brand2)"><div class="ico" style="background:var(--brand);color:#fff">🎥</div><div><b>Habla con Clara</b><small>Pregúntale en voz alta, como a una enfermera (demo con avatar)</small></div></button>
-  <h2>¿Cuál es tu tipo de cirugía?</h2>
-  <button class="tile" onclick="go('cma')"><div class="ico">🏠</div><div><b>Cirugía sin ingreso (CMA)</b><small>Te operas y vuelves a casa el mismo día</small></div></button>
-  <button class="tile" onclick="go('ingreso')"><div class="ico">🛏</div><div><b>Cirugía con ingreso</b><small>Te quedarás en planta tras la cirugía</small></div></button>
-  <h3>Herramientas</h3>
-  <div class="grid">
-    <button class="tile" onclick="go('ayuno')"><div class="ico">⏱</div><b>Calculadora de ayuno</b></button>
-    <button class="tile" onclick="go('bolsa')"><div class="ico">🎒</div><b>Mi bolsa</b></button>
-    <button class="tile" onclick="go('familia')"><div class="ico">👪</div><b>Familiares</b></button>
-    <button class="tile" onclick="go('calma')"><div class="ico">🌬</div><b>Respira conmigo</b></button>
+  <section class="hero">
+    <img src="${CLARA_IMG}" alt="Clara, enfermera virtual" onerror="this.parentNode.classList.add('noimg');this.remove()">
+    <div class="in">
+      <span class="live"><i></i>Disponible ahora</span>
+      <h1 data-i="hi">Hola, soy Clara</h1>
+      <p>Soy tu enfermera virtual. Pregúntame en voz alta lo que necesites sobre tu cirugía, antes y después.</p>
+      <button class="talk" onclick="go('clara')"><span class="dot">${I('mic')}</span>Hablar con Clara</button>
+      <p class="note">Soy una inteligencia artificial y no sustituyo a tu equipo.</p>
+    </div>
+  </section>
+  <p class="sec-t">Tu guía por escrito</p>
+  <p class="sec-s">Todo lo que te explica Clara, para leerlo con calma cuando quieras.</p>
+  <div class="list">
+    <button class="tile" onclick="go('cma')"><div class="ico">${I('house')}</div><div><b>Cirugía sin ingreso (CMA)</b><small>Hernia inguinal, rodilla y cataratas</small></div></button>
+    <button class="tile" onclick="go('ingreso')"><div class="ico">${I('bed')}</div><div><b>Cirugía con ingreso</b><small>Te quedarás en planta tras la cirugía</small></div></button>
+    <button class="tile alarm" onclick="go('alarma')"><div class="ico">${I('alert')}</div><div><b>Señales de alarma</b><small>Cuándo llamar o acudir a Urgencias</small></div></button>
   </div>
-  <p class="foot">Esta información no sustituye la valoración de tu equipo. Ante una urgencia, llama al 112.</p>`,
+  <p class="sec-t">Herramientas</p>
+  <div class="tools">
+    <button onclick="go('ayuno')">${I('timer')}Ayuno</button>
+    <button onclick="go('bolsa')">${I('bag')}Mi bolsa</button>
+    <button onclick="go('familia')">${I('users')}Familia</button>
+    <button onclick="go('calma')">${I('wind')}Respira</button>
+  </div>
+  <div class="list"><button class="tile" onclick="go('dudas')"><div class="ico">${I('chat')}</div><div><b>Prefiero escribir</b><small>Chat de dudas por texto</small></div></button></div>
+  <p class="foot">Esta información no sustituye la valoración de tu equipo.<br>Ante una urgencia, llama al 112.</p>`,
 cma:()=>`
   <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › CMA</p>
   <h2>Cirugía sin ingreso</h2>
-  <p>Elige tu intervención:</p>
-  <button class="tile" onclick="go('hernia')"><div class="ico">🩺</div><div><b>Hernia inguinal</b><small>Cirugía General</small></div></button>
-  <button class="tile" onclick="go('rodilla')"><div class="ico">🦵</div><div><b>Artroscopia de rodilla</b><small>Traumatología</small></div></button>
-  <button class="tile" onclick="go('cataratas')"><div class="ico">👁</div><div><b>Cataratas</b><small>Oftalmología</small></div></button>`,
+  <p class="sec-s" style="margin-top:-8px">Elige tu intervención para ver la guía paso a paso.</p>
+  <div class="list"><button class="tile" onclick="go('hernia')"><div class="ico">${I('pulse')}</div><div><b>Hernia inguinal</b><small>Cirugía General</small></div></button>
+  <button class="tile" onclick="go('rodilla')"><div class="ico">${I('knee')}</div><div><b>Artroscopia de rodilla</b><small>Traumatología</small></div></button>
+  <button class="tile" onclick="go('cataratas')"><div class="ico">${I('eye')}</div><div><b>Cataratas</b><small>Oftalmología</small></div></button></div>
+  ${askClara()}`,
 ingreso:()=>`
   <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › Con ingreso</p>
   <h2>Cirugía con ingreso</h2>
-  <div class="card">En este prototipo están desarrollados los recorridos de <b>CMA</b> (hernia inguinal, artroscopia de rodilla y cataratas). El recorrido con ingreso seguiría la misma estructura: antes, el día de la cirugía, la estancia en planta y el alta.</div>
+  <div class="card" style="padding:16px 18px">En este prototipo están desarrollados los recorridos de <b>CMA</b> (hernia inguinal, artroscopia de rodilla y cataratas). El recorrido con ingreso seguiría la misma estructura: antes, el día de la cirugía, la estancia en planta y el alta.</div>
   <button class="btn full" onclick="go('hernia')">Ver el recorrido de ejemplo</button>`,
 hernia:()=>`
   <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › <a href="#" onclick="go('cma')">CMA</a> › Hernia inguinal</p>
-  <h2>Hernia inguinal</h2>
-  <button class="tile" onclick="go('antes')"><div class="ico">1</div><div><b>Antes de la cirugía</b><small>Los días previos y la noche anterior</small></div></button>
+  <h2>Hernia inguinal</h2><p class="sec-s" style="margin-top:-8px">Cirugía General. Cirugía sin ingreso.</p>
+  <div class="list"><button class="tile" onclick="go('antes')"><div class="ico">1</div><div><b>Antes de la cirugía</b><small>Los días previos y la noche anterior</small></div></button>
   <button class="tile" onclick="go('dia')"><div class="ico">2</div><div><b>El día de la cirugía</b><small>Llegada, quirófano y recuperación</small></div></button>
   <button class="tile" onclick="go('casa')"><div class="ico">3</div><div><b>En casa</b><small>Cuidados de la herida, dolor y actividad</small></div></button>
-  <button class="tile alarm" onclick="go('alarma')"><div class="ico" style="background:#fff">⚠</div><div><b>Señales de alarma</b><small>Cuándo llamar o acudir a Urgencias</small></div></button>`,
+  <button class="tile alarm" onclick="go('alarma')"><div class="ico">${I('alert')}</div><div><b>Señales de alarma</b><small>Cuándo llamar o acudir a Urgencias</small></div></button></div>
+  ${askClara()}`,
 antes:()=>`
   <p class="crumb"><a href="#" onclick="go('hernia')">Hernia inguinal</a> › Antes</p>
   ${listenBtn('t-antes')}<h2>Antes de la cirugía</h2>
@@ -154,7 +226,8 @@ antes:()=>`
     <li>No te rasures la zona: si hace falta, se hará en el hospital.</li>
     <li>Respeta el ayuno que te hayan indicado. Puedes calcularlo con la herramienta de ayuno.</li></ul>
   </div>
-  <button class="btn full" onclick="go('ayuno')">⏱ Calcular mi ayuno</button>`,
+  <button class="btn full" onclick="go('ayuno')">${I('timer')} Calcular mi ayuno</button>
+  ${askClara()}`,
 dia:()=>`
   <p class="crumb"><a href="#" onclick="go('hernia')">Hernia inguinal</a> › El día</p>
   ${listenBtn('t-dia')}<h2>El día de la cirugía</h2>
@@ -163,7 +236,8 @@ dia:()=>`
     <li>Ven sin joyas, piercings, maquillaje ni esmalte de uñas.</li>
     <li>Tras la intervención pasarás a la sala de recuperación, donde controlaremos el dolor, que toleres líquidos y que puedas orinar.</li>
     <li>Recibirás el alta con tu informe y las pautas de analgesia. No podrás conducir en 24 horas.</li></ul>
-  </div>`,
+  </div>
+  ${askClara()}`,
 casa:()=>`
   <p class="crumb"><a href="#" onclick="go('hernia')">Hernia inguinal</a> › En casa</p>
   ${listenBtn('t-casa')}<h2>En casa</h2>
@@ -171,7 +245,8 @@ casa:()=>`
     <h3>Herida</h3><ul><li>Mantén el apósito limpio y seco según las indicaciones de tu informe.</li><li>Puedes ducharte cuando te lo indiquen; seca la herida con toques suaves.</li></ul>
     <h3>Dolor</h3><ul><li>Toma la analgesia pautada con regularidad los primeros días, sin esperar a que duela mucho.</li><li>Aplicar frío local envuelto en un paño puede aliviar la molestia.</li></ul>
     <h3>Actividad</h3><ul><li>Camina desde el primer día.</li><li>Evita coger peso y hacer esfuerzos durante el tiempo que te indique tu cirujano.</li></ul>
-  </div>`,
+  </div>
+  ${askClara()}`,
 alarma:()=>`
   ${listenBtn('t-al')}<h2>Señales de alarma</h2>
   <div id="t-al" class="card alarm">
@@ -179,17 +254,23 @@ alarma:()=>`
     <ul><li>Fiebre de 38 °C o más</li><li>Sangrado que empapa el apósito</li><li>Dolor que no mejora con la medicación pautada</li><li>Hinchazón importante, enrojecimiento o supuración de la herida</li><li>No puedes orinar pasadas unas horas</li><li>Náuseas o vómitos que no ceden</li></ul>
     <p><b>Si es una emergencia, llama al 112.</b></p>
   </div>
-  <a class="btn full" href="tel:+34901902903">☎ Llamar a la unidad</a>`,
+  <a class="btn full warn" href="tel:+34901902903">${I('phone')} Llamar a la unidad · 901 902 903</a>`,
 clara:()=>`
-  <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › Habla con Clara</p>
-  <h2>Habla con Clara</h2>
-  <p style="color:var(--muted);margin-top:-6px">Pulsa para empezar y permite el uso del micrófono. Clara es una inteligencia artificial y no sustituye a tu equipo.</p>
-  <div id="claraBox" style="width:100%;aspect-ratio:2/3;max-height:70vh;border-radius:16px;overflow:hidden;background:#0b5f6b;margin:10px 0">
-    ${ANAM_OK?`<anam-agent agent-id="99950258-8aa6-43df-9062-7ec4060ee072" layout="inline" call-to-action="Hablar con Clara" agent-name="Clara" ui-text-input="true"></anam-agent>`:`<div style="color:#fff;padding:24px;text-align:center;display:grid;place-items:center;height:100%"><div><div style="font-size:40px">🎥</div><p><b>Clara se activa en la versión publicada de la app.</b></p><p style="font-size:14px;opacity:.9">Desde aquí puedes hablar con ella en otra pestaña.</p><a class="btn" style="background:#fff;color:#0b5f6b" href="https://lab.anam.ai/share/aXAkBLfZU7vTsKYuKzkpZ" target="_blank" rel="noopener">Abrir a Clara</a></div></div>`}
+  <h2 style="margin-top:14px">Habla con Clara</h2>
+  <p class="sec-s" style="margin-top:-8px">Pulsa para empezar y permite el uso del micrófono. Puedes hablarle como a una enfermera.</p>
+  <div class="claraStage" id="claraBox">
+    ${ANAM_OK?`<anam-agent agent-id="99950258-8aa6-43df-9062-7ec4060ee072" layout="inline" call-to-action="Hablar con Clara" agent-name="Clara" ui-text-input="true"></anam-agent>`:`<div style="color:#fff;padding:24px;text-align:center;display:grid;place-items:center;height:100%"><div><p><b>Clara se activa en la versión publicada de la app.</b></p><p style="font-size:15px;opacity:.9">Desde aquí puedes hablar con ella en otra pestaña.</p><a class="btn" style="background:#fff;color:var(--brand-d)" href="https://lab.anam.ai/share/aXAkBLfZU7vTsKYuKzkpZ" target="_blank" rel="noopener">Abrir a Clara</a></div></div>`}
   </div>
-  <p style="font-size:13px;color:var(--muted)">Si no carga, <a href="https://lab.anam.ai/share/aXAkBLfZU7vTsKYuKzkpZ" target="_blank" rel="noopener">ábrela en otra pestaña</a>. Ante una urgencia, llama al 112.</p>`,
+  <div class="hint">${I('book')}<div><b>Todo lo que te cuente lo tienes por escrito.</b> Si se te olvida algo o te queda alguna duda, búscalo en tu guía.</div></div>
+  <div class="list">
+    <button class="tile" onclick="go('hernia')"><div class="ico">${I('pulse')}</div><div><b>Hernia inguinal</b></div></button>
+    <button class="tile" onclick="go('rodilla')"><div class="ico">${I('knee')}</div><div><b>Artroscopia de rodilla</b></div></button>
+    <button class="tile" onclick="go('cataratas')"><div class="ico">${I('eye')}</div><div><b>Cataratas</b></div></button>
+    <button class="tile alarm" onclick="go('alarma')"><div class="ico">${I('alert')}</div><div><b>Señales de alarma</b></div></button>
+  </div>
+  <p class="foot">Clara es una inteligencia artificial y no sustituye a tu equipo. Si no carga, <a href="https://lab.anam.ai/share/aXAkBLfZU7vTsKYuKzkpZ" target="_blank" rel="noopener">ábrela en otra pestaña</a>. Ante una urgencia, llama al 112.</p>`,
 /* ---------- ARTROSCOPIA DE RODILLA ---------- */
-rodilla:()=>procHub('rodilla','Artroscopia de rodilla','🦵','Traumatología'),
+rodilla:()=>procHub('rodilla','Artroscopia de rodilla','knee','Traumatología'),
 'rodilla-antes':()=>procPage('rodilla','Artroscopia de rodilla','Antes de la cirugía',`
     <h3>Los días previos</h3>
     <ul><li>Sigue las indicaciones sobre tu medicación de la consulta de preanestesia, sobre todo si tomas anticoagulantes o antiagregantes.</li>
@@ -225,7 +306,7 @@ rodilla:()=>procHub('rodilla','Artroscopia de rodilla','🦵','Traumatología'),
     <li>Hormigueo, frialdad o color azulado en el pie</li></ul>`,false,true),
 
 /* ---------- CATARATAS ---------- */
-cataratas:()=>procHub('cataratas','Cataratas','👁','Oftalmología'),
+cataratas:()=>procHub('cataratas','Cataratas','eye','Oftalmología'),
 'cataratas-antes':()=>procPage('cataratas','Cataratas','Antes de la cirugía',`
     <h3>Los días previos</h3>
     <ul><li>Si te han pautado colirios antes de la cirugía, empieza el día que te indiquen.</li>
@@ -286,17 +367,17 @@ calma:()=>`
   <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › Respira</p>
   <h2>Respira conmigo</h2>
   <div class="card" style="text-align:center">
-    <div id="ball" style="width:110px;height:110px;border-radius:50%;background:var(--brand2);margin:20px auto;transition:transform 4s ease-in-out;opacity:.85"></div>
+    <div id="ball" style="width:110px;height:110px;border-radius:50%;background:var(--mint);margin:20px auto;transition:transform 4s ease-in-out;opacity:.85"></div>
     <p id="bt" style="font-weight:600">Pulsa empezar</p>
     <button class="btn" onclick="breathe()">Empezar (1 minuto)</button>
   </div>`,
 dudas:()=>`
   <h2>Pregunta a Clara</h2>
-  <span class="pill">Demo · respuestas solo desde contenido validado</span>
-  <button class="btn sec full" onclick="go('clara')" style="margin:6px 0">🎥 Prefiero hablar con Clara en vídeo</button>
+  <span class="pill">Demo. Respuestas solo desde contenido validado.</span>
+  <button class="btn sec full" onclick="go('clara')" style="margin:6px 0">${I('mic')} Prefiero hablar con Clara</button>
   <div class="chat" id="chat">${chat.map(m=>`<div class="msg ${m.c}">${m.t}</div>`).join('')}</div>
   <div class="chips">${['¿Puedo beber agua antes?','¿Cuánto apoyo la pierna?','¿Cómo me pongo los colirios?','Veo borroso','Me duele la pantorrilla'].map(q=>`<button class="chip" onclick="ask('${q}')">${q}</button>`).join('')}</div>
-  <div class="composer"><input type="text" id="q" placeholder="Escribe tu duda…" onkeydown="if(event.key==='Enter')ask(this.value)"><button class="btn" onclick="ask(document.getElementById('q').value)">➤</button></div>`
+  <div class="composer"><input type="text" id="q" placeholder="Escribe tu duda…" onkeydown="if(event.key==='Enter')ask(this.value)"><button class="btn" onclick="ask(document.getElementById('q').value)">Enviar</button></div>`
 };
 
 /* ================== ASISTENTE (simulado) ==================
@@ -324,8 +405,8 @@ let chat=[{c:'bot',t:'Hola, soy Clara. Puedo resolver dudas sobre la preparació
 function ask(q){
   q=(q||'').trim(); if(!q)return;
   chat.push({c:'me',t:q.replace(/</g,'&lt;')});
-  if(ANTI.test(q)) chat.push({c:'bot',t:'Si tomas antiagregantes o anticoagulantes y no sabes si debes suspenderlos, contacta directamente con la unidad cuanto antes, sin esperar al día de la cirugía. Mientras tanto, no dejes ni cambies nada por tu cuenta.<br><br><a class="btn" href="tel:+34901902903">☎ Llamar a la unidad · 901 902 903</a>'});
-  else if(RED.test(q)) chat.push({c:'bot warn',t:'⚠ Lo que describes puede ser una señal de alarma. Llama ahora a la unidad o acude a Urgencias. Si es una emergencia, llama al 112.<br><br><a class="btn" href="tel:+34901902903">☎ Llamar a la unidad</a>'});
+  if(ANTI.test(q)) chat.push({c:'bot',t:'Si tomas antiagregantes o anticoagulantes y no sabes si debes suspenderlos, contacta directamente con la unidad cuanto antes, sin esperar al día de la cirugía. Mientras tanto, no dejes ni cambies nada por tu cuenta.<br><br><a class="btn" href="tel:+34901902903">Llamar a la unidad · 901 902 903</a>'});
+  else if(RED.test(q)) chat.push({c:'bot warn',t:'Lo que describes puede ser una señal de alarma. Llama ahora a la unidad o acude a Urgencias. Si es una emergencia, llama al 112.<br><br><a class="btn" href="tel:+34901902903">Llamar a la unidad · 901 902 903</a>'});
   else{const h=KB.find(([r])=>r.test(q)); chat.push({c:'bot',t:h?h[1]:'No tengo esa información validada. No quiero inventarme nada: consúltalo con la unidad en el 901 902 903 (en cataratas, la unidad de Oftalmología).'});}
   render('dudas'); const c=document.getElementById('chat'); c.scrollTop=c.scrollHeight;
   speak(chat[chat.length-1].t.replace(/<[^>]+>/g,''));
@@ -334,27 +415,29 @@ function ask(q){
 /* ================== utilidades ================== */
 function procHub(k,name,ico,esp){return `
   <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › <a href="#" onclick="go('cma')">CMA</a> › ${name}</p>
-  <h2>${ico} ${name}</h2><p style="color:var(--muted);margin-top:-6px">${esp} · sin ingreso</p>
-  <button class="tile" onclick="go('${k}-antes')"><div class="ico">1</div><div><b>Antes de la cirugía</b><small>Los días previos y la noche anterior</small></div></button>
+  <h2>${name}</h2><p class="sec-s" style="margin-top:-8px">${esp}. Cirugía sin ingreso.</p>
+  <div class="list"><button class="tile" onclick="go('${k}-antes')"><div class="ico">1</div><div><b>Antes de la cirugía</b><small>Los días previos y la noche anterior</small></div></button>
   <button class="tile" onclick="go('${k}-dia')"><div class="ico">2</div><div><b>El día de la cirugía</b><small>Llegada, quirófano y recuperación</small></div></button>
   <button class="tile" onclick="go('${k}-casa')"><div class="ico">3</div><div><b>En casa</b><small>Cuidados y recuperación</small></div></button>
-  <button class="tile alarm" onclick="go('${k}-alarma')"><div class="ico" style="background:#fff">⚠</div><div><b>Señales de alarma</b><small>Cuándo llamar o acudir a Urgencias</small></div></button>`}
+  <button class="tile alarm" onclick="go('${k}-alarma')"><div class="ico">${I('alert')}</div><div><b>Señales de alarma</b><small>Cuándo llamar o acudir a Urgencias</small></div></button></div>
+  ${askClara()}`}
 function procPage(k,name,title,body,ayunoBtn,alarm){const id='t-'+k;return `
   <p class="crumb"><a href="#" onclick="go('${k}')">${name}</a> › ${title}</p>
   ${listenBtn(id)}<h2>${title}</h2>
   <div id="${id}" class="card${alarm?' alarm':''}">${alarm?'<h3>Llama a la unidad o acude a Urgencias si notas:</h3>':''}${body}${alarm?'<p><b>Si es una emergencia, llama al 112.</b></p>':''}</div>
-  ${ayunoBtn?`<button class="btn full" onclick="go('ayuno')">⏱ Calcular mi ayuno</button>`:''}
-  ${alarm?`<a class="btn full" href="tel:+34901902903">☎ Llamar a la unidad</a>`:''}`}
+  ${ayunoBtn?`<button class="btn full" onclick="go('ayuno')">${I('timer')} Calcular mi ayuno</button>`:''}
+  ${alarm?`<a class="btn full warn" href="tel:+34901902903">${I('phone')} Llamar a la unidad · 901 902 903</a>`:askClara('Clara te lo explica de viva voz. Y si lo olvidas, aquí lo tienes por escrito.')}`}
 let bag=[],cur='home';
 function render(p){document.getElementById('view').innerHTML=P[p]();cur=p;
-  document.querySelectorAll('nav button[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===p));}
+  const sec={hernia:'cma',antes:'cma',dia:'cma',casa:'cma',rodilla:'cma',cataratas:'cma',ingreso:'cma'}[p.split('-')[0]]||p;
+  document.querySelectorAll('nav button[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===sec));}
 let anamLoaded=false;
 const ANAM_OK=location.origin==='https://raulmvalbuena-alt.github.io';
 function loadAnam(){if(!ANAM_OK||anamLoaded)return;anamLoaded=true;const s=document.createElement('script');s.src='https://unpkg.com/@anam-ai/agent-widget';s.async=true;document.head.appendChild(s)}
 function go(p){speechSynthesis&&speechSynthesis.cancel();if(p==='clara')loadAnam();render(p);scrollTo(0,0);return false}
 function calc(){const v=document.getElementById('hq').value;if(!v)return;const t=new Date(v);
   const f=d=>d.toLocaleString('es-ES',{weekday:'long',hour:'2-digit',minute:'2-digit'});
-  document.getElementById('ayr').innerHTML=`🍽 Última comida: antes del ${f(new Date(t-6*36e5))}<br>💧 Últimos líquidos claros: antes del ${f(new Date(t-2*36e5))}`;}
+  document.getElementById('ayr').innerHTML=`Última comida: antes del ${f(new Date(t-6*36e5))}<br>Últimos líquidos claros: antes del ${f(new Date(t-2*36e5))}`;}
 function breathe(){const b=document.getElementById('ball'),t=document.getElementById('bt');let n=0;
   const step=()=>{if(!document.getElementById('ball')||n>=7)return t&&(t.textContent='Muy bien. Lo has hecho genial.');
     b.style.transform='scale(1.5)';t.textContent='Inspira…';
@@ -362,10 +445,10 @@ function breathe(){const b=document.getElementById('ball'),t=document.getElement
     n++;setTimeout(step,8000)};step();}
 document.querySelectorAll('nav button[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 let big=false;document.getElementById('fs').onclick=()=>{big=!big;document.documentElement.style.setProperty('--fs',big?'19px':'16px')};
-document.getElementById('hc').onclick=e=>{const on=document.body.classList.toggle('hc');e.target.setAttribute('aria-pressed',on)};
+document.getElementById('hc').onclick=e=>{const on=document.body.classList.toggle('hc');e.currentTarget.setAttribute('aria-pressed',on)};
 document.getElementById('lang').onclick=e=>{lang=lang==='es'?'ca':'es';e.target.textContent=lang.toUpperCase();
-  document.querySelector('[data-i=hi]').textContent=lang==='ca'?'Hola, sóc la Clara':'Hola, soy Clara';
-  document.querySelector('[data-i=sub]').textContent=lang==='ca'?'La teva infermera virtual abans i després de la cirurgia':'Tu enfermera virtual antes y después de tu cirugía';};
+  const hi=document.querySelector('[data-i=hi]');if(hi)hi.textContent=lang==='ca'?'Hola, sóc la Clara':'Hola, soy Clara';
+  document.querySelector('[data-i=sub]').textContent=lang==='ca'?'Infermera virtual':'Enfermera virtual';};
 render('home');
 </script>
 </body>
