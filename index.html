@@ -184,8 +184,8 @@ home:()=>`
     <button class="tile alarm" onclick="go('alarma')"><div class="ico">${I('alert')}</div><div><b>Señales de alarma</b><small>Cuándo llamar o acudir a Urgencias</small></div></button>
   </div>
   <p class="sec-t">Herramientas</p>
-  <div class="tools">
-    <button onclick="go('ayuno')">${I('timer')}Ayuno</button>
+  <div class="list"><button class="tile" onclick="go('ayuno')"><div class="ico">${I('timer')}</div><div><b>Calculadora de ayuno</b><small>Pon la hora de tu cirugía y te dice hasta cuándo puedes comer y beber</small></div></button></div>
+  <div class="tools" style="grid-template-columns:repeat(3,1fr)">
     <button onclick="go('bolsa')">${I('bag')}Mi bolsa</button>
     <button onclick="go('familia')">${I('users')}Familia</button>
     <button onclick="go('calma')">${I('wind')}Respira</button>
@@ -350,11 +350,12 @@ ayuno:()=>`
   <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › Ayuno</p>
   <h2>Calculadora de ayuno</h2>
   <div class="card">
-    <label>¿A qué hora es tu cirugía?</label>
+    <label style="display:block;font-weight:700;margin:14px 0 8px">¿A qué hora es tu cirugía?</label>
     <input type="datetime-local" id="hq" onchange="calc()">
     <div id="ayr" class="res"></div>
-    <p style="font-size:13px;color:var(--muted)">Pauta estándar de ejemplo: 6 h sin comer y 2 h sin líquidos claros (agua, infusión sin leche). Sigue siempre la pauta que te dé tu anestesista.</p>
-  </div>`,
+    <p style="font-size:14px;color:var(--muted)">Pauta estándar de ejemplo: 6 h sin comer y 2 h sin líquidos claros (agua, infusión sin leche). Sigue siempre la pauta que te dé tu anestesista. En cataratas el ayuno suele ser más corto: confírmalo en tu hoja.</p>
+  </div>
+  ${askClara('Dile a Clara a qué hora te operas y te lo calcula de viva voz.')}`,
 bolsa:()=>`
   <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › Mi bolsa</p>
   <h2>Mi bolsa para el hospital</h2>
