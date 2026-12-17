@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5f6b">
+<title>Clara · Enfermera virtual del bloque quirúrgico (prototipo)</title>
+<style>
+:root{--ink:#123238;--muted:#5b7479;--brand:#0b5f6b;--brand2:#13a3a0;--bg:#f3f7f7;--card:#fff;--line:#dbe7e8;--warn:#b3261e;--warnbg:#fdecea;--ok:#1d7a4f;--fs:16px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body.hc{--ink:#000;--muted:#222;--brand:#003c44;--bg:#fff;--line:#000}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:14px 16px 18px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:8px}
+.top b{font-size:15px;letter-spacing:.3px;flex:1}
+.tool{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;padding:6px 9px;font:600 13px/1 inherit;cursor:pointer}
+.tool[aria-pressed=true]{background:#fff;color:var(--brand)}
+.hero{display:flex;gap:12px;align-items:center;margin-top:12px}
+.avatar{width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.hero h1{font-size:19px;margin:0;line-height:1.2}
+.hero p{margin:2px 0 0;font-size:13px;opacity:.9}
+main{flex:1;padding:14px 14px 90px}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 8px}
+.crumb a{color:var(--brand);text-decoration:none;font-weight:600}
+h2{font-size:20px;margin:4px 0 10px}
+h3{font-size:16px;margin:16px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:8px 0;cursor:pointer;color:inherit;font:inherit}
+.tile:active{transform:scale(.99)}
+.ico{width:42px;height:42px;border-radius:12px;background:#e3f3f2;display:grid;place-items:center;font-size:21px;flex:none}
+.tile b{display:block}
+.tile small{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid .tile{flex-direction:column;align-items:flex-start;margin:0}
+ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+.alarm{background:var(--warnbg);border:1px solid #f3b8b3;color:#5f1410}
+.alarm h3{color:var(--warn);margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 14px;font:600 15px/1 inherit;cursor:pointer;background:var(--brand);color:#fff;text-decoration:none}
+.btn.sec{background:#e3f3f2;color:var(--brand)}
+.btn.full{width:100%}
+.listen{float:right;margin:-2px 0 6px 8px;padding:8px 11px;font-size:13px}
+label.chk{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+label.chk input{width:20px;height:20px;accent-color:var(--brand)}
+input[type=datetime-local],input[type=text]{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.res{margin-top:10px;font-weight:600}
+.pill{display:inline-block;font-size:12px;background:#fff4d6;color:#7a5600;border-radius:99px;padding:2px 9px;margin-bottom:6px}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;padding:4px 0}
+.msg{max-width:85%;padding:10px 12px;border-radius:14px;font-size:15px}
+.msg.bot{background:var(--card);border:1px solid var(--line);align-self:flex-start}
+.msg.me{background:var(--brand);color:#fff;align-self:flex-end}
+.msg.bot.warn{background:var(--warnbg);border-color:#f3b8b3}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font:500 13px/1.2 inherit;cursor:pointer;color:var(--ink)}
+.composer{display:flex;gap:6px;margin-top:8px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;font:600 11px/1.2 inherit;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px}
+nav button span{font-size:20px}
+nav button.on{color:var(--brand)}
+.call{color:var(--warn)!important}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:18px}
+.demo{background:#fff4d6;color:#6b4c00;font-size:12px;text-align:center;padding:6px 10px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="demo">Prototipo de demostración · contenido de ejemplo pendiente de validar por Enfermería</div>
+<header>
+  <div class="top">
+    <b>Bloque Quirúrgico · Hospital</b>
+    <button class="tool" id="lang" aria-pressed="false" title="Idioma">ES</button>
+    <button class="tool" id="fs" title="Tamaño de letra">Aa</button>
+    <button class="tool" id="hc" aria-pressed="false" title="Alto contraste">◐</button>
+  </div>
+  <div class="hero">
+    <div class="avatar" aria-hidden="true">
+      <svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="15" r="8" fill="#13a3a0"/><path d="M6 37c1-9 7-13 14-13s13 4 14 13" fill="#0b5f6b"/><rect x="17" y="27" width="6" height="2" rx="1" fill="#fff"/><rect x="19" y="25" width="2" height="6" rx="1" fill="#fff"/></svg>
+    </div>
+    <div><h1 data-i="hi">Hola, soy Clara</h1><p data-i="sub">Tu enfermera virtual antes y después de tu cirugía</p></div>
+  </div>
+</header>
+<main id="view"></main>
+<nav>
+  <button data-go="home" class="on"><span>⌂</span>Inicio</button>
+  <button data-go="dudas"><span>💬</span>Dudas</button>
+  <button data-go="alarma"><span>⚠</span>Alarma</button>
+  <a class="call" href="tel:+34000000000" style="flex:1;text-decoration:none"><button class="call" style="width:100%"><span>☎</span>Llamar</button></a>
+</nav>
+</div>
+
+<script>
+/* ================== VOZ ==================
+   En el prototipo: voz del navegador (Web Speech API).
+   En producción: sustituir speak() por una llamada a un backend propio de QS
+   que pida el audio a ElevenLabs o Inworld (la API key nunca en el cliente)
+   y lo cachee: el contenido es estático, así que cada pantalla se sintetiza una vez. */
+let lang='es';
+function speak(text){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang= lang==='ca'?'ca-ES':'es-ES'; u.rate=0.95;
+    const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith(u.lang.slice(0,2)));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){alert('La lectura en voz alta no está disponible en este navegador.')}
+}
+function listenBtn(id){return `<button class="btn sec listen" onclick="speak(document.getElementById('${id}').innerText)">🔊 Escuchar</button>`}
+
+/* ================== CONTENIDO (ejemplo: CMA · hernia inguinal) ================== */
+const P={
+home:()=>`
+  <button class="tile" onclick="go('clara')" style="background:linear-gradient(135deg,#e3f3f2,#fff);border-color:var(--brand2)"><div class="ico" style="background:var(--brand);color:#fff">🎥</div><div><b>Habla con Clara</b><small>Pregúntale en voz alta, como a una enfermera (demo con avatar)</small></div></button>
+  <h2>¿Cuál es tu tipo de cirugía?</h2>
+  <button class="tile" onclick="go('cma')"><div class="ico">🏠</div><div><b>Cirugía sin ingreso (CMA)</b><small>Te operas y vuelves a casa el mismo día</small></div></button>
+  <button class="tile" onclick="go('ingreso')"><div class="ico">🛏</div><div><b>Cirugía con ingreso</b><small>Te quedarás en planta tras la cirugía</small></div></button>
+  <h3>Herramientas</h3>
+  <div class="grid">
+    <button class="tile" onclick="go('ayuno')"><div class="ico">⏱</div><b>Calculadora de ayuno</b></button>
+    <button class="tile" onclick="go('bolsa')"><div class="ico">🎒</div><b>Mi bolsa</b></button>
+    <button class="tile" onclick="go('familia')"><div class="ico">👪</div><b>Familiares</b></button>
+    <button class="tile" onclick="go('calma')"><div class="ico">🌬</div><b>Respira conmigo</b></button>
+  </div>
+  <p class="foot">Esta información no sustituye la valoración de tu equipo. Ante una urgencia, llama al 112.</p>`,
+cma:()=>`
+  <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › CMA</p>
+  <h2>Cirugía sin ingreso</h2>
+  <p>Elige tu intervención:</p>
+  <button class="tile" onclick="go('hernia')"><div class="ico">🩺</div><div><b>Hernia inguinal</b><small>Cirugía General</small></div></button>
+  <button class="tile" onclick="go('rodilla')"><div class="ico">🦵</div><div><b>Artroscopia de rodilla</b><small>Traumatología</small></div></button>
+  <button class="tile" onclick="go('cataratas')"><div class="ico">👁</div><div><b>Cataratas</b><small>Oftalmología</small></div></button>`,
+ingreso:()=>`
+  <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › Con ingreso</p>
+  <h2>Cirugía con ingreso</h2>
+  <div class="card">En este prototipo están desarrollados los recorridos de <b>CMA</b> (hernia inguinal, artroscopia de rodilla y cataratas). El recorrido con ingreso seguiría la misma estructura: antes, el día de la cirugía, la estancia en planta y el alta.</div>
+  <button class="btn full" onclick="go('hernia')">Ver el recorrido de ejemplo</button>`,
+hernia:()=>`
+  <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › <a href="#" onclick="go('cma')">CMA</a> › Hernia inguinal</p>
+  <h2>Hernia inguinal</h2>
+  <button class="tile" onclick="go('antes')"><div class="ico">1</div><div><b>Antes de la cirugía</b><small>Los días previos y la noche anterior</small></div></button>
+  <button class="tile" onclick="go('dia')"><div class="ico">2</div><div><b>El día de la cirugía</b><small>Llegada, quirófano y recuperación</small></div></button>
+  <button class="tile" onclick="go('casa')"><div class="ico">3</div><div><b>En casa</b><small>Cuidados de la herida, dolor y actividad</small></div></button>
+  <button class="tile alarm" onclick="go('alarma')"><div class="ico" style="background:#fff">⚠</div><div><b>Señales de alarma</b><small>Cuándo llamar o acudir a Urgencias</small></div></button>`,
+antes:()=>`
+  <p class="crumb"><a href="#" onclick="go('hernia')">Hernia inguinal</a> › Antes</p>
+  ${listenBtn('t-antes')}<h2>Antes de la cirugía</h2>
+  <div id="t-antes" class="card">
+    <h3>Los días previos</h3>
+    <ul><li>Sigue las indicaciones sobre tu medicación que te dieron en la consulta de preanestesia, sobre todo si tomas anticoagulantes o antiagregantes.</li>
+    <li>Organiza que un adulto te acompañe a casa y se quede contigo las primeras 24 horas.</li>
+    <li>Si tienes fiebre, tos o cualquier proceso agudo, avisa a la unidad antes de venir.</li></ul>
+    <h3>La noche anterior</h3>
+    <ul><li>Dúchate y no te apliques cremas en la zona.</li>
+    <li>No te rasures la zona: si hace falta, se hará en el hospital.</li>
+    <li>Respeta el ayuno que te hayan indicado. Puedes calcularlo con la herramienta de ayuno.</li></ul>
+  </div>
+  <button class="btn full" onclick="go('ayuno')">⏱ Calcular mi ayuno</button>`,
+dia:()=>`
+  <p class="crumb"><a href="#" onclick="go('hernia')">Hernia inguinal</a> › El día</p>
+  ${listenBtn('t-dia')}<h2>El día de la cirugía</h2>
+  <div id="t-dia" class="card">
+    <ul><li>Llega a la hora indicada a la admisión del bloque quirúrgico, con tu DNI o tarjeta sanitaria.</li>
+    <li>Ven sin joyas, piercings, maquillaje ni esmalte de uñas.</li>
+    <li>Tras la intervención pasarás a la sala de recuperación, donde controlaremos el dolor, que toleres líquidos y que puedas orinar.</li>
+    <li>Recibirás el alta con tu informe y las pautas de analgesia. No podrás conducir en 24 horas.</li></ul>
+  </div>`,
+casa:()=>`
+  <p class="crumb"><a href="#" onclick="go('hernia')">Hernia inguinal</a> › En casa</p>
+  ${listenBtn('t-casa')}<h2>En casa</h2>
+  <div id="t-casa" class="card">
+    <h3>Herida</h3><ul><li>Mantén el apósito limpio y seco según las indicaciones de tu informe.</li><li>Puedes ducharte cuando te lo indiquen; seca la herida con toques suaves.</li></ul>
+    <h3>Dolor</h3><ul><li>Toma la analgesia pautada con regularidad los primeros días, sin esperar a que duela mucho.</li><li>Aplicar frío local envuelto en un paño puede aliviar la molestia.</li></ul>
+    <h3>Actividad</h3><ul><li>Camina desde el primer día.</li><li>Evita coger peso y hacer esfuerzos durante el tiempo que te indique tu cirujano.</li></ul>
+  </div>`,
+alarma:()=>`
+  ${listenBtn('t-al')}<h2>Señales de alarma</h2>
+  <div id="t-al" class="card alarm">
+    <h3>Llama a la unidad o acude a Urgencias si notas:</h3>
+    <ul><li>Fiebre de 38 °C o más</li><li>Sangrado que empapa el apósito</li><li>Dolor que no mejora con la medicación pautada</li><li>Hinchazón importante, enrojecimiento o supuración de la herida</li><li>No puedes orinar pasadas unas horas</li><li>Náuseas o vómitos que no ceden</li></ul>
+    <p><b>Si es una emergencia, llama al 112.</b></p>
+  </div>
+  <a class="btn full" href="tel:+34000000000">☎ Llamar a la unidad</a>`,
+clara:()=>`
+  <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › Habla con Clara</p>
+  <h2>Habla con Clara</h2>
+  <p style="color:var(--muted);margin-top:-6px">Pulsa para empezar y permite el uso del micrófono. Clara es una inteligencia artificial y no sustituye a tu equipo.</p>
+  <div id="claraBox" style="width:100%;aspect-ratio:2/3;max-height:70vh;border-radius:16px;overflow:hidden;background:#0b5f6b;margin:10px 0">
+    ${ANAM_OK?`<anam-agent agent-id="99950258-8aa6-43df-9062-7ec4060ee072" layout="inline" call-to-action="Hablar con Clara" agent-name="Clara" ui-text-input="true"></anam-agent>`:`<div style="color:#fff;padding:24px;text-align:center;display:grid;place-items:center;height:100%"><div><div style="font-size:40px">🎥</div><p><b>Clara se activa en la versión publicada de la app.</b></p><p style="font-size:14px;opacity:.9">Desde aquí puedes hablar con ella en otra pestaña.</p><a class="btn" style="background:#fff;color:#0b5f6b" href="https://lab.anam.ai/share/aXAkBLfZU7vTsKYuKzkpZ" target="_blank" rel="noopener">Abrir a Clara</a></div></div>`}
+  </div>
+  <p style="font-size:13px;color:var(--muted)">Si no carga, <a href="https://lab.anam.ai/share/aXAkBLfZU7vTsKYuKzkpZ" target="_blank" rel="noopener">ábrela en otra pestaña</a>. Ante una urgencia, llama al 112.</p>`,
+/* ---------- ARTROSCOPIA DE RODILLA ---------- */
+rodilla:()=>procHub('rodilla','Artroscopia de rodilla','🦵','Traumatología'),
+'rodilla-antes':()=>procPage('rodilla','Artroscopia de rodilla','Antes de la cirugía',`
+    <h3>Los días previos</h3>
+    <ul><li>Sigue las indicaciones sobre tu medicación de la consulta de preanestesia, sobre todo si tomas anticoagulantes o antiagregantes.</li>
+    <li>Consigue unas <b>muletas</b> y practica con ellas en casa antes de la cirugía.</li>
+    <li>Prepara la casa: quita alfombras sueltas y deja a mano lo que uses a diario.</li>
+    <li>Organiza que un adulto te acompañe a casa y se quede contigo las primeras 24 horas.</li>
+    <li>Si tienes fiebre, una herida o una infección en la pierna, avisa a la unidad antes de venir.</li></ul>
+    <h3>La noche anterior</h3>
+    <ul><li>Dúchate y no te apliques cremas en la pierna.</li>
+    <li>No te rasures la rodilla: si hace falta, se hará en el hospital.</li>
+    <li>Respeta el ayuno que te hayan indicado.</li></ul>`,true),
+'rodilla-dia':()=>procPage('rodilla','Artroscopia de rodilla','El día de la cirugía',`
+    <ul><li>Trae las muletas, ropa holgada (un pantalón ancho o corto) y calzado cerrado.</li>
+    <li>La anestesia suele ser raquídea (la mitad inferior del cuerpo) o general. Te lo explicará tu anestesista.</li>
+    <li>Saldrás con un vendaje en la rodilla. En recuperación comprobaremos el dolor, que toleres líquidos y que puedas orinar.</li>
+    <li>Antes del alta te explicaremos cuánto puedes apoyar la pierna. No podrás conducir.</li></ul>`),
+'rodilla-casa':()=>procPage('rodilla','Artroscopia de rodilla','En casa',`
+    <h3>Hinchazón y dolor</h3>
+    <ul><li>Mantén la pierna <b>elevada</b> (por encima del corazón) cuando estés en reposo.</li>
+    <li>Aplica <b>frío</b> 15–20 minutos varias veces al día, siempre envuelto en un paño, nunca directo sobre la piel.</li>
+    <li>Toma la analgesia pautada con regularidad los primeros días.</li></ul>
+    <h3>Movimiento</h3>
+    <ul><li>Mueve el tobillo arriba y abajo a menudo y contrae el músculo del muslo, como te enseñaremos: ayuda a la circulación.</li>
+    <li>Apoya la pierna solo lo que te haya indicado tu traumatólogo y usa las muletas.</li>
+    <li>Si te han pautado inyecciones para prevenir trombos, no te saltes ninguna.</li></ul>
+    <h3>Herida</h3>
+    <ul><li>No retires ni mojes el vendaje hasta que te lo indiquen. Los puntos se suelen retirar a los 10–14 días.</li></ul>`),
+'rodilla-alarma':()=>procPage('rodilla','Artroscopia de rodilla','Señales de alarma',`
+    <ul><li>Fiebre de 38 °C o más</li><li>Dolor, hinchazón o calor en la <b>pantorrilla</b></li>
+    <li><b>Falta de aire o dolor en el pecho → llama al 112</b></li>
+    <li>Rodilla muy hinchada, caliente o roja, o herida que supura</li>
+    <li>Sangrado que empapa el vendaje</li><li>Dolor que no mejora con la medicación</li>
+    <li>Hormigueo, frialdad o color azulado en el pie</li></ul>`,false,true),
+
+/* ---------- CATARATAS ---------- */
+cataratas:()=>procHub('cataratas','Cataratas','👁','Oftalmología'),
+'cataratas-antes':()=>procPage('cataratas','Cataratas','Antes de la cirugía',`
+    <h3>Los días previos</h3>
+    <ul><li>Si te han pautado colirios antes de la cirugía, empieza el día que te indiquen.</li>
+    <li>Sigue las indicaciones sobre tu medicación habitual. No dejes ningún tratamiento por tu cuenta.</li>
+    <li>Si tienes el ojo rojo, con legañas o una infección, avisa a la unidad antes de venir.</li>
+    <li>Organiza que un adulto te acompañe: no podrás conducir al salir.</li></ul>
+    <h3>El día antes y esa mañana</h3>
+    <ul><li>Lávate bien la cara y no te maquilles los ojos ni uses cremas faciales.</li>
+    <li>Sigue el ayuno que te hayan indicado (en cataratas suele ser más corto: confírmalo en tu hoja).</li></ul>`,true),
+'cataratas-dia':()=>procPage('cataratas','Cataratas','El día de la cirugía',`
+    <ul><li>Te pondremos gotas para dilatar la pupila y anestesiar el ojo. Puede que te den un sedante suave.</li>
+    <li>Estarás despierto. La intervención dura unos 15–30 minutos; puedes notar presión o ver luces, pero no debería doler.</li>
+    <li>Es importante que estés quieto y no hables durante la cirugía, salvo para avisar si lo necesitas.</li>
+    <li>Saldrás con un protector en el ojo y podrás irte a casa en poco tiempo.</li></ul>`),
+'cataratas-casa':()=>procPage('cataratas','Cataratas','En casa',`
+    <h3>Colirios</h3>
+    <ul><li>Ponte los colirios <b>exactamente</b> como te los pauten, hasta terminar el tratamiento.</li>
+    <li>Lávate las manos antes, no toques el ojo con el frasco y deja unos 5 minutos entre un colirio y otro.</li></ul>
+    <h3>Protege el ojo</h3>
+    <ul><li>No te frotes ni aprietes el ojo. Usa el protector para dormir los días que te indiquen.</li>
+    <li>Evita que entre agua o jabón en el ojo, y no vayas a la piscina ni te maquilles los ojos hasta que te lo autoricen.</li>
+    <li>Usa gafas de sol si te molesta la luz.</li></ul>
+    <h3>Qué es normal</h3>
+    <ul><li>Ver algo borroso, notar arenilla o lagrimeo los primeros días.</li>
+    <li>Tendrás revisión, normalmente al día siguiente. No conduzcas hasta que tu oftalmólogo lo autorice.</li></ul>`),
+'cataratas-alarma':()=>procPage('cataratas','Cataratas','Señales de alarma',`
+    <ul><li>Dolor intenso en el ojo que no cede con la analgesia</li>
+    <li><b>Pérdida brusca de visión</b></li>
+    <li>Ojo cada vez más rojo o con secreción (pus)</li>
+    <li>Destellos de luz, muchas "moscas" nuevas o una sombra como una cortina</li>
+    <li>Dolor de ojo con náuseas o vómitos</li></ul>`,false,true),
+
+ayuno:()=>`
+  <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › Ayuno</p>
+  <h2>Calculadora de ayuno</h2>
+  <div class="card">
+    <label>¿A qué hora es tu cirugía?</label>
+    <input type="datetime-local" id="hq" onchange="calc()">
+    <div id="ayr" class="res"></div>
+    <p style="font-size:13px;color:var(--muted)">Pauta estándar de ejemplo: 6 h sin comer y 2 h sin líquidos claros (agua, infusión sin leche). Sigue siempre la pauta que te dé tu anestesista.</p>
+  </div>`,
+bolsa:()=>`
+  <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › Mi bolsa</p>
+  <h2>Mi bolsa para el hospital</h2>
+  <div class="card">${['DNI o tarjeta sanitaria','Informes y pruebas previas','Lista de tu medicación habitual','Ropa cómoda y holgada','Calzado cerrado y cómodo','Gafas o audífonos y su funda','Cargador del móvil'].map((x,i)=>`<label class="chk"><input type="checkbox" ${bag[i]?'checked':''} onchange="bag[${i}]=this.checked">${x}</label>`).join('')}</div>`,
+familia:()=>`
+  <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › Familiares</p>
+  ${listenBtn('t-fa')}<h2>Para tus familiares</h2>
+  <div id="t-fa" class="card"><ul><li>Pueden esperar en la sala de espera del bloque quirúrgico.</li><li>Al terminar, el cirujano les informará en la sala de información.</li><li>Les avisaremos cuando puedan acompañarte en la recuperación.</li></ul></div>`,
+calma:()=>`
+  <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › Respira</p>
+  <h2>Respira conmigo</h2>
+  <div class="card" style="text-align:center">
+    <div id="ball" style="width:110px;height:110px;border-radius:50%;background:var(--brand2);margin:20px auto;transition:transform 4s ease-in-out;opacity:.85"></div>
+    <p id="bt" style="font-weight:600">Pulsa empezar</p>
+    <button class="btn" onclick="breathe()">Empezar (1 minuto)</button>
+  </div>`,
+dudas:()=>`
+  <h2>Pregunta a Clara</h2>
+  <span class="pill">Demo · respuestas solo desde contenido validado</span>
+  <button class="btn sec full" onclick="go('clara')" style="margin:6px 0">🎥 Prefiero hablar con Clara en vídeo</button>
+  <div class="chat" id="chat">${chat.map(m=>`<div class="msg ${m.c}">${m.t}</div>`).join('')}</div>
+  <div class="chips">${['¿Puedo beber agua antes?','¿Cuánto apoyo la pierna?','¿Cómo me pongo los colirios?','Veo borroso','Me duele la pantorrilla'].map(q=>`<button class="chip" onclick="ask('${q}')">${q}</button>`).join('')}</div>
+  <div class="composer"><input type="text" id="q" placeholder="Escribe tu duda…" onkeydown="if(event.key==='Enter')ask(this.value)"><button class="btn" onclick="ask(document.getElementById('q').value)">➤</button></div>`
+};
+
+/* ================== ASISTENTE (simulado) ==================
+   En producción: LLM con RAG sobre el contenido validado + guardarraíles.
+   Las señales de alarma se detectan ANTES del LLM y derivan siempre. */
+const RED=/fiebre|sangr|no puedo orinar|desmay|ahog|falta de aire|dolor (muy|fuerte|insoportable|intenso)|pecho|vómit|vomit|pantorrilla|gemelo|pierdo (la )?visi|no veo|pérdida de visi|perdida de visi|cortina|destellos|pus|supura/i;
+const KB=[
+ [/muleta|apoyar|apoyo|caminar con/i,'Usa las muletas y apoya la pierna solo lo que te haya indicado tu traumatólogo. Practica con ellas en casa antes de la cirugía.'],
+ [/hielo|frío|frio|hinchaz|inflam/i,'Para la hinchazón de la rodilla: pierna elevada en reposo y frío 15–20 minutos varias veces al día, siempre envuelto en un paño.'],
+ [/colirio|gotas/i,'Ponte los colirios exactamente como te los pauten. Lávate las manos antes, no toques el ojo con el frasco y deja unos 5 minutos entre uno y otro.'],
+ [/borros|arenilla|lagrim|veo mal/i,'Es normal ver algo borroso, notar arenilla o lagrimeo los primeros días tras la cirugía de cataratas. Si pierdes visión de forma brusca, es una señal de alarma: acude a Urgencias.'],
+ [/protector|frotar|piscina|maquill|gafas/i,'No te frotes el ojo y usa el protector para dormir los días que te indiquen. Evita agua y jabón en el ojo, la piscina y el maquillaje hasta que te lo autoricen.'],
+ [/punto|vendaje/i,'No retires ni mojes el vendaje hasta que te lo indiquen. Los puntos suelen retirarse a los 10–14 días.'],
+ [/agua|beber|líquid|liquid|ayun/i,'Por lo general puedes tomar líquidos claros hasta 2 horas antes y nada sólido en las 6 horas previas. Confirma siempre la pauta que te dio tu anestesista. ¿Quieres usar la calculadora de ayuno?'],
+ [/duch|baño|herida|apósito|aposito/i,'Mantén el apósito limpio y seco. Podrás ducharte cuando lo indique tu informe de alta; después, seca la herida con toques suaves.'],
+ [/conduc|coche/i,'No debes conducir durante al menos 24 horas tras la anestesia; tras la cirugía de cataratas, no conduzcas hasta que tu oftalmólogo lo autorice. Organiza que un adulto te lleve a casa.'],
+ [/dolor|analg|paracet/i,'Toma la analgesia pautada con regularidad los primeros días. Si el dolor no mejora con ella, es una señal de alarma: llama a la unidad.'],
+ [/peso|esfuerzo|deporte|trabaj/i,'Evita coger peso y hacer esfuerzos durante el tiempo que te indique tu cirujano. Caminar sí es recomendable desde el primer día.'],
+ [/acompañ|famil/i,'Necesitas que un adulto te acompañe a casa y se quede contigo las primeras 24 horas. Tus familiares pueden esperar en la sala del bloque quirúrgico.']
+];
+let chat=[{c:'bot',t:'Hola, soy Clara. Puedo resolver dudas sobre la preparación y la recuperación de tu cirugía. No hago diagnósticos: si algo te preocupa, te indicaré con quién contactar.'}];
+function ask(q){
+  q=(q||'').trim(); if(!q)return;
+  chat.push({c:'me',t:q.replace(/</g,'&lt;')});
+  if(RED.test(q)) chat.push({c:'bot warn',t:'⚠ Lo que describes puede ser una señal de alarma. Llama ahora a la unidad o acude a Urgencias. Si es una emergencia, llama al 112.<br><br><a class="btn" href="tel:+34000000000">☎ Llamar a la unidad</a>'});
+  else{const h=KB.find(([r])=>r.test(q)); chat.push({c:'bot',t:h?h[1]:'No tengo esa información validada. Te recomiendo consultarlo con la enfermera de la unidad en el teléfono de contacto.'});}
+  render('dudas'); const c=document.getElementById('chat'); c.scrollTop=c.scrollHeight;
+  speak(chat[chat.length-1].t.replace(/<[^>]+>/g,''));
+}
+
+/* ================== utilidades ================== */
+function procHub(k,name,ico,esp){return `
+  <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › <a href="#" onclick="go('cma')">CMA</a> › ${name}</p>
+  <h2>${ico} ${name}</h2><p style="color:var(--muted);margin-top:-6px">${esp} · sin ingreso</p>
+  <button class="tile" onclick="go('${k}-antes')"><div class="ico">1</div><div><b>Antes de la cirugía</b><small>Los días previos y la noche anterior</small></div></button>
+  <button class="tile" onclick="go('${k}-dia')"><div class="ico">2</div><div><b>El día de la cirugía</b><small>Llegada, quirófano y recuperación</small></div></button>
+  <button class="tile" onclick="go('${k}-casa')"><div class="ico">3</div><div><b>En casa</b><small>Cuidados y recuperación</small></div></button>
+  <button class="tile alarm" onclick="go('${k}-alarma')"><div class="ico" style="background:#fff">⚠</div><div><b>Señales de alarma</b><small>Cuándo llamar o acudir a Urgencias</small></div></button>`}
+function procPage(k,name,title,body,ayunoBtn,alarm){const id='t-'+k;return `
+  <p class="crumb"><a href="#" onclick="go('${k}')">${name}</a> › ${title}</p>
+  ${listenBtn(id)}<h2>${title}</h2>
+  <div id="${id}" class="card${alarm?' alarm':''}">${alarm?'<h3>Llama a la unidad o acude a Urgencias si notas:</h3>':''}${body}${alarm?'<p><b>Si es una emergencia, llama al 112.</b></p>':''}</div>
+  ${ayunoBtn?`<button class="btn full" onclick="go('ayuno')">⏱ Calcular mi ayuno</button>`:''}
+  ${alarm?`<a class="btn full" href="tel:+34000000000">☎ Llamar a la unidad</a>`:''}`}
+let bag=[],cur='home';
+function render(p){document.getElementById('view').innerHTML=P[p]();cur=p;
+  document.querySelectorAll('nav button[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===p));}
+let anamLoaded=false;
+const ANAM_OK=location.origin==='https://raulmvalbuena-alt.github.io';
+function loadAnam(){if(!ANAM_OK||anamLoaded)return;anamLoaded=true;const s=document.createElement('script');s.src='https://unpkg.com/@anam-ai/agent-widget';s.async=true;document.head.appendChild(s)}
+function go(p){speechSynthesis&&speechSynthesis.cancel();if(p==='clara')loadAnam();render(p);scrollTo(0,0);return false}
+function calc(){const v=document.getElementById('hq').value;if(!v)return;const t=new Date(v);
+  const f=d=>d.toLocaleString('es-ES',{weekday:'long',hour:'2-digit',minute:'2-digit'});
+  document.getElementById('ayr').innerHTML=`🍽 Última comida: antes del ${f(new Date(t-6*36e5))}<br>💧 Últimos líquidos claros: antes del ${f(new Date(t-2*36e5))}`;}
+function breathe(){const b=document.getElementById('ball'),t=document.getElementById('bt');let n=0;
+  const step=()=>{if(!document.getElementById('ball')||n>=7)return t&&(t.textContent='Muy bien. Lo has hecho genial.');
+    b.style.transform='scale(1.5)';t.textContent='Inspira…';
+    setTimeout(()=>{if(!b.isConnected)return;b.style.transform='scale(1)';t.textContent='Espira…';},4000);
+    n++;setTimeout(step,8000)};step();}
+document.querySelectorAll('nav button[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+let big=false;document.getElementById('fs').onclick=()=>{big=!big;document.documentElement.style.setProperty('--fs',big?'19px':'16px')};
+document.getElementById('hc').onclick=e=>{const on=document.body.classList.toggle('hc');e.target.setAttribute('aria-pressed',on)};
+document.getElementById('lang').onclick=e=>{lang=lang==='es'?'ca':'es';e.target.textContent=lang.toUpperCase();
+  document.querySelector('[data-i=hi]').textContent=lang==='ca'?'Hola, sóc la Clara':'Hola, soy Clara';
+  document.querySelector('[data-i=sub]').textContent=lang==='ca'?'La teva infermera virtual abans i després de la cirurgia':'Tu enfermera virtual antes y después de tu cirugía';};
+render('home');
+</script>
+</body>
+</html>
