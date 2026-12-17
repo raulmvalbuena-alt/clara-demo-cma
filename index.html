@@ -84,7 +84,7 @@ nav button.on{color:var(--brand)}
   <button data-go="home" class="on"><span>⌂</span>Inicio</button>
   <button data-go="dudas"><span>💬</span>Dudas</button>
   <button data-go="alarma"><span>⚠</span>Alarma</button>
-  <a class="call" href="tel:+34000000000" style="flex:1;text-decoration:none"><button class="call" style="width:100%"><span>☎</span>Llamar</button></a>
+  <a class="call" href="tel:+34901902903" style="flex:1;text-decoration:none"><button class="call" style="width:100%"><span>☎</span>Llamar</button></a>
 </nav>
 </div>
 
@@ -179,7 +179,7 @@ alarma:()=>`
     <ul><li>Fiebre de 38 °C o más</li><li>Sangrado que empapa el apósito</li><li>Dolor que no mejora con la medicación pautada</li><li>Hinchazón importante, enrojecimiento o supuración de la herida</li><li>No puedes orinar pasadas unas horas</li><li>Náuseas o vómitos que no ceden</li></ul>
     <p><b>Si es una emergencia, llama al 112.</b></p>
   </div>
-  <a class="btn full" href="tel:+34000000000">☎ Llamar a la unidad</a>`,
+  <a class="btn full" href="tel:+34901902903">☎ Llamar a la unidad</a>`,
 clara:()=>`
   <p class="crumb"><a href="#" onclick="go('home')">Inicio</a> › Habla con Clara</p>
   <h2>Habla con Clara</h2>
@@ -230,7 +230,8 @@ cataratas:()=>procHub('cataratas','Cataratas','👁','Oftalmología'),
     <h3>Los días previos</h3>
     <ul><li>Si te han pautado colirios antes de la cirugía, empieza el día que te indiquen.</li>
     <li>Sigue las indicaciones sobre tu medicación habitual. No dejes ningún tratamiento por tu cuenta.</li>
-    <li>Si tienes el ojo rojo, con legañas o una infección, avisa a la unidad antes de venir.</li>
+    <li>Si tomas <b>antiagregantes o anticoagulantes</b> y no sabes si debes suspenderlos, llama directamente a la unidad de Oftalmología (901 902 903) cuanto antes.</li>
+    <li>Si tienes el ojo rojo, con lagañas o una infección, avisa a la unidad de Oftalmología (901 902 903) antes de venir.</li>
     <li>Organiza que un adulto te acompañe: no podrás conducir al salir.</li></ul>
     <h3>El día antes y esa mañana</h3>
     <ul><li>Lávate bien la cara y no te maquilles los ojos ni uses cremas faciales.</li>
@@ -246,11 +247,17 @@ cataratas:()=>procHub('cataratas','Cataratas','👁','Oftalmología'),
     <li>Lávate las manos antes, no toques el ojo con el frasco y deja unos 5 minutos entre un colirio y otro.</li></ul>
     <h3>Protege el ojo</h3>
     <ul><li>No te frotes ni aprietes el ojo. Usa el protector para dormir los días que te indiquen.</li>
-    <li>Evita que entre agua o jabón en el ojo, y no vayas a la piscina ni te maquilles los ojos hasta que te lo autoricen.</li>
-    <li>Usa gafas de sol si te molesta la luz.</li></ul>
+    <li>Puedes ducharte con precaución, evitando que te entren agua o jabón en el ojo. No vayas a la piscina ni te maquilles los ojos hasta que te lo autoricen.</li>
+    <li>Usa <b>gafas oscuras</b> las primeras 24 horas para que no te moleste la luz del sol. No hace falta llevarlas dentro de casa y, si quieres, puedes usar cualquier otra gafa de sol no graduada.</li></ul>
+    <h3>Actividad</h3>
+    <ul><li>Evita los movimientos bruscos y el ejercicio físico durante los primeros <b>15 días</b>. Después podrás retomar tus actividades habituales, siempre que te lo confirme tu oftalmólogo.</li>
+    <li>Puedes ver la televisión o usar el ordenador, aunque es probable que notes cansancio los primeros días.</li>
+    <li>No podrás conducir los primeros días: no conduzcas hasta que tu oftalmólogo lo autorice.</li>
+    <li>No es aconsejable viajar en avión durante las primeras 48 horas.</li></ul>
     <h3>Qué es normal</h3>
     <ul><li>Ver algo borroso, notar arenilla o lagrimeo los primeros días.</li>
-    <li>Tendrás revisión, normalmente al día siguiente. No conduzcas hasta que tu oftalmólogo lo autorice.</li></ul>`),
+    <li>Tendrás revisión, normalmente al día siguiente.</li></ul>
+    <p>¿Dudas? Unidad de Oftalmología: <b>901 902 903</b>.</p>`),
 'cataratas-alarma':()=>procPage('cataratas','Cataratas','Señales de alarma',`
     <ul><li>Dolor intenso en el ojo que no cede con la analgesia</li>
     <li><b>Pérdida brusca de visión</b></li>
@@ -296,26 +303,30 @@ dudas:()=>`
    En producción: LLM con RAG sobre el contenido validado + guardarraíles.
    Las señales de alarma se detectan ANTES del LLM y derivan siempre. */
 const RED=/fiebre|sangr|no puedo orinar|desmay|ahog|falta de aire|dolor (muy|fuerte|insoportable|intenso)|pecho|vómit|vomit|pantorrilla|gemelo|pierdo (la )?visi|no veo|pérdida de visi|perdida de visi|cortina|destellos|pus|supura/i;
+const ANTI=/anticoag|antiagreg|sintrom|acenocum|warfarin|aspirina|adiro|clopidogrel|plavix|xarelto|rivaroxab|eliquis|apixab|pradaxa|dabigatr|lixiana|edoxab|sangre (m[aá]s )?l[ií]quida/i;
 const KB=[
  [/muleta|apoyar|apoyo|caminar con/i,'Usa las muletas y apoya la pierna solo lo que te haya indicado tu traumatólogo. Practica con ellas en casa antes de la cirugía.'],
  [/hielo|frío|frio|hinchaz|inflam/i,'Para la hinchazón de la rodilla: pierna elevada en reposo y frío 15–20 minutos varias veces al día, siempre envuelto en un paño.'],
  [/colirio|gotas/i,'Ponte los colirios exactamente como te los pauten. Lávate las manos antes, no toques el ojo con el frasco y deja unos 5 minutos entre uno y otro.'],
  [/borros|arenilla|lagrim|veo mal/i,'Es normal ver algo borroso, notar arenilla o lagrimeo los primeros días tras la cirugía de cataratas. Si pierdes visión de forma brusca, es una señal de alarma: acude a Urgencias.'],
- [/protector|frotar|piscina|maquill|gafas/i,'No te frotes el ojo y usa el protector para dormir los días que te indiquen. Evita agua y jabón en el ojo, la piscina y el maquillaje hasta que te lo autoricen.'],
+ [/protector|frotar|piscina|maquill|gafas/i,'No te frotes el ojo y usa el protector para dormir los días que te indiquen. Evita agua y jabón en el ojo, la piscina y el maquillaje hasta que te lo autoricen. Las primeras 24 horas usa gafas oscuras en el exterior; sirve cualquier gafa de sol no graduada.'],
+ [/tele|ordenador|pantalla|móvil|movil|leer/i,'Tras la cirugía de cataratas puedes ver la televisión o usar el ordenador, aunque es probable que notes cansancio los primeros días.'],
+ [/avi[oó]n|volar|vuelo|viaj/i,'Tras la cirugía de cataratas no es aconsejable viajar en avión durante las primeras 48 horas. Si tienes dudas, consulta a la unidad de Oftalmología (901 902 903).'],
  [/punto|vendaje/i,'No retires ni mojes el vendaje hasta que te lo indiquen. Los puntos suelen retirarse a los 10–14 días.'],
  [/agua|beber|líquid|liquid|ayun/i,'Por lo general puedes tomar líquidos claros hasta 2 horas antes y nada sólido en las 6 horas previas. Confirma siempre la pauta que te dio tu anestesista. ¿Quieres usar la calculadora de ayuno?'],
- [/duch|baño|herida|apósito|aposito/i,'Mantén el apósito limpio y seco. Podrás ducharte cuando lo indique tu informe de alta; después, seca la herida con toques suaves.'],
+ [/duch|baño|herida|apósito|aposito/i,'Mantén el apósito limpio y seco. Podrás ducharte cuando lo indique tu informe de alta; después, seca la herida con toques suaves. Si te has operado de cataratas, puedes ducharte con precaución, evitando que te entren agua o jabón en el ojo.'],
  [/conduc|coche/i,'No debes conducir durante al menos 24 horas tras la anestesia; tras la cirugía de cataratas, no conduzcas hasta que tu oftalmólogo lo autorice. Organiza que un adulto te lleve a casa.'],
  [/dolor|analg|paracet/i,'Toma la analgesia pautada con regularidad los primeros días. Si el dolor no mejora con ella, es una señal de alarma: llama a la unidad.'],
- [/peso|esfuerzo|deporte|trabaj/i,'Evita coger peso y hacer esfuerzos durante el tiempo que te indique tu cirujano. Caminar sí es recomendable desde el primer día.'],
+ [/peso|esfuerzo|deporte|ejercicio|gimnasio|trabaj/i,'Evita coger peso y hacer esfuerzos durante el tiempo que te indique tu cirujano. Caminar sí es recomendable desde el primer día. Tras la cirugía de cataratas, evita movimientos bruscos y ejercicio físico durante los primeros 15 días, salvo que tu oftalmólogo te indique otra cosa.'],
  [/acompañ|famil/i,'Necesitas que un adulto te acompañe a casa y se quede contigo las primeras 24 horas. Tus familiares pueden esperar en la sala del bloque quirúrgico.']
 ];
 let chat=[{c:'bot',t:'Hola, soy Clara. Puedo resolver dudas sobre la preparación y la recuperación de tu cirugía. No hago diagnósticos: si algo te preocupa, te indicaré con quién contactar.'}];
 function ask(q){
   q=(q||'').trim(); if(!q)return;
   chat.push({c:'me',t:q.replace(/</g,'&lt;')});
-  if(RED.test(q)) chat.push({c:'bot warn',t:'⚠ Lo que describes puede ser una señal de alarma. Llama ahora a la unidad o acude a Urgencias. Si es una emergencia, llama al 112.<br><br><a class="btn" href="tel:+34000000000">☎ Llamar a la unidad</a>'});
-  else{const h=KB.find(([r])=>r.test(q)); chat.push({c:'bot',t:h?h[1]:'No tengo esa información validada. Te recomiendo consultarlo con la enfermera de la unidad en el teléfono de contacto.'});}
+  if(ANTI.test(q)) chat.push({c:'bot',t:'Si tomas antiagregantes o anticoagulantes y no sabes si debes suspenderlos, contacta directamente con la unidad cuanto antes, sin esperar al día de la cirugía. Mientras tanto, no dejes ni cambies nada por tu cuenta.<br><br><a class="btn" href="tel:+34901902903">☎ Llamar a la unidad · 901 902 903</a>'});
+  else if(RED.test(q)) chat.push({c:'bot warn',t:'⚠ Lo que describes puede ser una señal de alarma. Llama ahora a la unidad o acude a Urgencias. Si es una emergencia, llama al 112.<br><br><a class="btn" href="tel:+34901902903">☎ Llamar a la unidad</a>'});
+  else{const h=KB.find(([r])=>r.test(q)); chat.push({c:'bot',t:h?h[1]:'No tengo esa información validada. No quiero inventarme nada: consúltalo con la unidad en el 901 902 903 (en cataratas, la unidad de Oftalmología).'});}
   render('dudas'); const c=document.getElementById('chat'); c.scrollTop=c.scrollHeight;
   speak(chat[chat.length-1].t.replace(/<[^>]+>/g,''));
 }
@@ -333,7 +344,7 @@ function procPage(k,name,title,body,ayunoBtn,alarm){const id='t-'+k;return `
   ${listenBtn(id)}<h2>${title}</h2>
   <div id="${id}" class="card${alarm?' alarm':''}">${alarm?'<h3>Llama a la unidad o acude a Urgencias si notas:</h3>':''}${body}${alarm?'<p><b>Si es una emergencia, llama al 112.</b></p>':''}</div>
   ${ayunoBtn?`<button class="btn full" onclick="go('ayuno')">⏱ Calcular mi ayuno</button>`:''}
-  ${alarm?`<a class="btn full" href="tel:+34000000000">☎ Llamar a la unidad</a>`:''}`}
+  ${alarm?`<a class="btn full" href="tel:+34901902903">☎ Llamar a la unidad</a>`:''}`}
 let bag=[],cur='home';
 function render(p){document.getElementById('view').innerHTML=P[p]();cur=p;
   document.querySelectorAll('nav button[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===p));}
